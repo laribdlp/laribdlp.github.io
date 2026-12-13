@@ -445,8 +445,50 @@ article a {
   font-weight: 900;
   text-underline-offset: 0.17em;
 }
-li {
-  margin: 0.6em 0;
+.missions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: mission;
+  font-size: max(16px, 0.9em);
+  line-height: 1.4;
+}
+.missions li {
+  counter-increment: mission;
+}
+.missions li + li {
+  margin-top: 0.85em;
+  padding-top: 0.85em;
+  border-top: 1px solid #c09aea66;
+}
+.missions h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5em;
+  margin: 0;
+  font:
+    700 1.24em/1.15 Pixel,
+    monospace;
+  color: #ffd2ea;
+}
+.missions h3::before {
+  content: counter(mission, decimal-leading-zero);
+  color: #d4afff;
+}
+.missions p {
+  margin: 0.35em 0 0;
+  text-wrap: pretty;
+}
+@media (max-width: 370px), (max-height: 530px) {
+  dialog:has(.missions) {
+    width: min(94vw, 650px);
+    max-height: 94dvh;
+    padding: 1.1em;
+  }
+  .missions li + li {
+    margin-top: 0.55em;
+    padding-top: 0.55em;
+  }
 }
 @media (max-aspect-ratio: 11/10), (max-width: 740px) and (orientation: portrait) {
   body {
