@@ -75,14 +75,14 @@ export function ambient(canvas, reduced) {
     ctx.save()
     ctx.globalCompositeOperation = 'lighter'
     ctx.shadowBlur = 20
-    ctx.shadowColor = '#e88eff'
+    ctx.shadowColor = 'hsl(' + (275 + 32 * Math.sin(t * 0.78)) + ' 100% 75%)'
     ctx.fillStyle = '#ffc4ff'
     ctx.globalAlpha = 0.36 + 0.28 * Math.sin(t * 1.5)
     ctx.fillRect(646, 141, 615, 7)
     ctx.fillRect(789, 416, 272, 4)
     ctx.fillRect(1134, 416, 128, 4)
     ctx.fillRect(920, 218, 155, 5)
-    ctx.fillStyle = '#b670ff'
+    ctx.fillStyle = 'hsl(' + (273 + 22 * Math.sin(t * 0.78)) + ' 90% 70%)'
     for (const [x, y] of [
       [1327, 89],
       [1385, 42],
@@ -134,8 +134,12 @@ export function ambient(canvas, reduced) {
   return refresh
 }
 
-export function audioControls(button) {
-  let context, rain
+export function audioControls(button, slider) {
+  let context, rain, output
+  function mix() {
+    if (output) output.gain.setTargetAtTime(slider.valueAsNumber / 100, context.currentTime, 0.015)
+  }
+  slider.addEventListener('input', mix)
   let enabled = false
   function weather(on) {
     rain?.stop()
@@ -149,7 +153,7 @@ export function audioControls(button) {
     rain.loop = true
     const filter = context.createBiquadFilter()
     filter.frequency.value = 1250
-    rain.connect(filter).connect(context.destination)
+    rain.connect(filter).connect(output)
     rain.start()
   }
   function play(notes) {
@@ -162,18 +166,24 @@ export function audioControls(button) {
       volume.gain.setValueAtTime(0.001, start)
       volume.gain.exponentialRampToValueAtTime(0.065, start + 0.02)
       volume.gain.exponentialRampToValueAtTime(0.0001, start + 0.38)
-      osc.connect(volume).connect(context.destination)
+      osc.connect(volume).connect(output)
       osc.start(start)
       osc.stop(start + 0.4)
     })
   }
   button.onclick = async () => {
     try {
-      context ??= new AudioContext()
+      if (!context) {
+        context = new AudioContext()
+        output = context.createGain()
+        output.gain.value = slider.valueAsNumber / 100
+        output.connect(context.destination)
+      }
       if (enabled) await context.suspend()
       else await context.resume()
       enabled = !enabled
       button.setAttribute('aria-pressed', enabled)
+      slider.parentElement.hidden = !enabled
       weather(document.body.classList.contains('rainy'))
       play([440, 660])
     } catch {

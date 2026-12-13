@@ -2,7 +2,11 @@ import { ambient, audioControls } from './ambient.js'
 
 const $ = (id) => document.getElementById(id)
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-const sound = audioControls($('sound'))
+const volume = $('volume')
+const savedVolume = load('devroom-volume', 60)
+if (Number.isFinite(savedVolume)) volume.value = savedVolume
+volume.addEventListener('input', () => save('devroom-volume', volume.valueAsNumber))
+const sound = audioControls($('sound'), volume)
 function load(key, fallback) {
   try {
     return JSON.parse(localStorage.getItem(key)) ?? fallback
@@ -86,13 +90,16 @@ function sprite(name, pose = '') {
 for (const name of ['Larissa', ...names]) {
   const node = $(name.toLowerCase())
   const img = node.querySelector('img')
-  const poses = name === 'Larissa' ? ['play', 'blink'] : ['play', 'blink', 'eat', 'sleep']
+  const poses =
+    name === 'Larissa'
+      ? ['play', 'blink', 'type', 'key']
+      : ['play', 'blink', 'eat', 'sleep', 'tail', 'step0', 'step1', 'step2', 'step3']
   for (const pose of [...poses, 'happy']) {
     const preload = new Image()
     preload.src = sprite(name, pose)
     frames.push(preload)
   }
-  const actor = (actors[name] = { node, img, pose: '', timers: [] })
+  const actor = (actors[name] = { node, img, pose: '', timers: [], offset: 0 })
   function blink() {
     if (!document.hidden && !reduced.matches && !actor.pose) {
       img.src = sprite(name, 'blink')
@@ -126,12 +133,15 @@ function pose(name, frame) {
   actor.pose = frame
   actor.img.src = sprite(name, frame)
   actor.node.dataset.pose = frame
+  actor.node.classList.toggle('typing', frame === 'type' || frame === 'key')
 }
 function later(name, delay, callback) {
   actors[name].timers.push(setTimeout(callback, delay))
 }
 function reset(name) {
   const actor = actors[name]
+  cancelAnimationFrame(actor.walk)
+  actor.node.classList.remove('leftward')
   actor.timers.forEach(clearTimeout)
   actor.timers = []
   actor.node.getAnimations().forEach((a) => a.cancel())
@@ -193,6 +203,7 @@ function render() {
 document.querySelectorAll('[data-pet]').forEach((button) => {
   button.onclick = () => {
     pet = button.dataset.pet
+    if (actors[pet].pose.startsWith('step')) reset(pet)
     render()
     say(
       pet +
@@ -214,7 +225,7 @@ function float(name, type, count) {
     else el.textContent = 'Z'
     el.className = 'particle'
     el.dataset.owner = name
-    el.style.left = (name === 'Kenai' ? 31 : 64) + (i - 1) * 2.3 + '%'
+    el.style.left = (name === 'Kenai' ? 31 : 64) + actors[name].offset + (i - 1) * 2.3 + '%'
     el.style.top = type === 'love' ? '65%' : '70%'
     $('effects').append(el)
     if (!reduced.matches)
@@ -237,8 +248,8 @@ function float(name, type, count) {
 let playing
 function playBall(name) {
   const ball = $('yarn')
-  const start = name === 'Kenai' ? 39 : 55
-  const end = name === 'Kenai' ? 49 : 44
+  const start = (name === 'Kenai' ? 39 : 55) + actors[name].offset
+  const end = (name === 'Kenai' ? 49 : 44) + actors[name].offset
   playing = name
   if (!reduced.matches) {
     ball.animate(
@@ -293,6 +304,8 @@ function interact(name, action) {
   sound.play(notes)
   levels[name] = Math.min(10, levels[name] + 1)
   save('devroom-hearts', levels)
+  if (!reduced.matches)
+    $(name).animate([{ scale: 1 }, { scale: 1.14 }, { scale: 1 }], { duration: 420 })
   if (action === 'Dormir') {
     pose(name, 'sleep')
     float(name, 'sleep', 3)
@@ -327,3 +340,83 @@ function interact(name, action) {
 for (const button of document.querySelectorAll('[data-action]')) {
   button.onclick = () => interact(pet, button.dataset.action)
 }
+
+// Alternate between the original lounging pose and two keyboard frames.
+function typeCode() {
+  reset('Larissa')
+  pose('Larissa', 'type')
+  if (!reduced.matches) {
+    for (const beat of [180, 520, 810, 1450, 1770, 2110, 2530, 3200, 3510]) {
+      later('Larissa', beat, () => pose('Larissa', 'key'))
+      later('Larissa', beat + 145, () => pose('Larissa', 'type'))
+    }
+  }
+  later('Larissa', 4200, () => pose('Larissa', ''))
+}
+$('work').onclick = () => {
+  typeCode()
+  say('Programando...')
+  sound.play([523, 659, 784])
+}
+
+// Distances are percentages of the room, independent of screen size.
+// If selected mid-stride, a cat stops where it is and can play there.
+function stroll(name) {
+  reset(name)
+  const actor = actors[name]
+  const origin = actor.offset
+  const destination = origin === 0 ? (name === 'Kenai' ? -12 : 15) : 0
+  const duration = 1800 + Math.abs(destination - origin) * 30
+  const start = performance.now()
+  actor.node.classList.toggle('leftward', destination < origin)
+  function stride(now) {
+    const t = Math.min(1, (now - start) / duration)
+    actor.offset = origin + (destination - origin) * t
+    actor.node.style.marginLeft = actor.offset + '%'
+    if (t === 1) {
+      actor.node.classList.remove('leftward')
+      pose(name, '')
+      return
+    }
+    const step = 'step' + (Math.floor(t * 12) % 4)
+    if (actor.pose !== step) pose(name, step)
+    actor.walk = requestAnimationFrame(stride)
+  }
+  stride(start)
+}
+function idle(name, delay, repeat, callback) {
+  function run() {
+    if (
+      !reduced.matches &&
+      !document.hidden &&
+      !dialog.open &&
+      !actors[name].pose &&
+      !actors[name].node.matches(':focus-visible,:hover')
+    )
+      callback()
+    setTimeout(run, repeat)
+  }
+  setTimeout(run, delay)
+}
+idle('Larissa', 5800, 19200, typeCode)
+names.forEach((name, i) => {
+  idle(name, 3800 + i * 4600, 12800 + i * 900, () => {
+    reset(name)
+    pose(name, 'tail')
+    later(name, 1050, () => pose(name, ''))
+  })
+  idle(name, 11300 + i * 6700, 17600 + i * 2400, () => stroll(name))
+})
+reduced.addEventListener('change', () => {
+  if (reduced.matches) {
+    for (const [name, actor] of Object.entries(actors)) {
+      if (
+        actor.pose.startsWith('step') ||
+        actor.pose === 'tail' ||
+        actor.node.classList.contains('typing')
+      )
+        reset(name)
+    }
+    for (const animation of $('room').getAnimations({ subtree: true })) animation.cancel()
+  }
+})

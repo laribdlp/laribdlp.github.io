@@ -596,3 +596,146 @@ li {
     bottom: 1.8%;
   }
 }
+
+/* Shared palette with the profile's pixel frames. */
+:root {
+  --ink: #fff5ff;
+  --dark: #170e27;
+}
+.plate,
+.pets button[aria-pressed='true'] {
+  color: var(--ink);
+  background: linear-gradient(125deg, #4e3269, #2b1e40 84%);
+  border-color: #261635;
+  box-shadow:
+    inset 0 0 0 var(--edge) #c09aea,
+    inset 0 0.17em #f5dfff,
+    inset 0 -0.2em #745195,
+    inset 0.18em 0 #875ea8,
+    inset -0.18em 0 #875ea8,
+    0 0.13em 0 var(--dark),
+    0 0.23em 0.2em #1a092c88;
+}
+header {
+  text-shadow: 0 0.075em #1e102d;
+  font-size: 2.48cqw;
+}
+h1 {
+  font-family: Pixel, monospace;
+}
+.crest {
+  background: #52376e;
+  box-shadow: inset 0 0.08em #e7c6ff;
+}
+header:before,
+header:after {
+  background: #fff2fc;
+  border-color: #d8a2fd;
+}
+.pets button[aria-pressed='true'] {
+  background: #614074;
+  outline-color: #ffcef3;
+}
+.pets i {
+  opacity: 0.61;
+}
+.clock > * {
+  background: #302045;
+  box-shadow: inset 0 0 0 0.06em #906eb5;
+}
+.day .clock button {
+  background: #524372;
+}
+#nav button:hover,
+#nav button[aria-expanded='true'],
+.options button:hover,
+.options button[aria-pressed='true'] {
+  background: #684781;
+  color: #ffebfc;
+}
+#nav button:focus-visible,
+.options button:focus-visible {
+  outline-color: #ffe7ff;
+}
+article a {
+  color: #ffb9e2;
+}
+dialog button {
+  color: #321e41;
+  background: #ecc8ff;
+}
+#work {
+  position: absolute;
+  left: 50%;
+  top: 25%;
+  width: 18%;
+  height: 15%;
+  pointer-events: auto;
+}
+#work:hover {
+  box-shadow:
+    0 0 1em #eeadff,
+    inset 0 0 1em #eeadff55;
+}
+#larissa.typing {
+  width: 35.928%;
+  top: 19.108%;
+  clip-path: polygon(
+    0 0,
+    47% 0,
+    49% 34%,
+    100% 36%,
+    100% 49%,
+    61% 51%,
+    92% 100%,
+    42% 100%,
+    35% 72%,
+    0 70%
+  );
+}
+.cat[data-pose^='step'] {
+  width: 25%;
+  top: 57%;
+  filter: drop-shadow(0 0.3cqw 0.17cqw #35193388);
+}
+.cat.leftward img {
+  scale: -1 1;
+}
+#mix:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  font-size: 0.86em;
+}
+#volume {
+  width: 0;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  accent-color: #ffc0eb;
+  cursor: pointer;
+}
+.options:has(#mix:not([hidden])) {
+  height: 19%;
+}
+.options strong {
+  color: #f9dcff;
+}
+@media (max-aspect-ratio: 11/10), (max-width: 740px) and (orientation: portrait) {
+  header {
+    font-size: 5.3cqw;
+  }
+  .options:has(#mix:not([hidden])) {
+    height: auto;
+    flex-wrap: wrap;
+  }
+  #mix:not([hidden]) {
+    width: 100%;
+    order: 3;
+    font-size: 1em;
+    padding: 0 0.6em;
+  }
+  #volume {
+    height: 32px;
+  }
+}
