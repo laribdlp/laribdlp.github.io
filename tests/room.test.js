@@ -53,7 +53,7 @@ for (const [width, height] of [
       await p.evaluate(() => [...document.images].every((i) => i.complete && i.naturalWidth > 0)),
     )
     const controls = await p.evaluate(() =>
-      [...document.querySelectorAll('main button')]
+      [...document.querySelectorAll('main button, #exit')]
         .filter((btn) => {
           const b = btn.getBoundingClientRect()
           return (
@@ -167,12 +167,25 @@ test('Movimento independente, pausa para carinho e digitação', async (t) => {
   })
   const pose = (id) => p.getAttribute('#' + id, 'data-pose')
   await p.click('#work')
-  assert.equal(await pose('larissa'), 'type')
+  assert.equal(await pose('larissa'), 'reach')
   await p.clock.fastForward(200)
+  assert.equal(await pose('larissa'), 'turn')
+  assert.ok(await p.isVisible('.behind-chair'))
+  await p.clock.fastForward(200)
+  assert.equal(await pose('larissa'), 'type')
+  const keyboard = p.locator('.desk img')
+  assert.ok(await keyboard.isVisible())
+  assert.ok(await keyboard.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).b < 0))
+  await p.clock.fastForward(180)
   assert.equal(await pose('larissa'), 'key')
-  await p.clock.fastForward(3700)
+  await p.clock.fastForward(200)
+  assert.equal(await pose('larissa'), 'tap')
+  await p.clock.fastForward(3120)
   assert.equal(await pose('kenai'), 'tail')
   await p.clock.fastForward(1300)
+  assert.equal(await pose('larissa'), '')
+  assert.equal(await keyboard.isVisible(), false)
+  assert.equal(await p.isVisible('.behind-chair'), false)
   await p.clock.fastForward(3400)
   await p.clock.fastForward(1300)
   await p.clock.fastForward(1500)
@@ -203,4 +216,59 @@ test('Volume salvo, som desligado na visita seguinte e interface móvel', async 
   await p.tap('#sound')
   await p.waitForSelector('#volume')
   assert.equal(await p.inputValue('#volume'), '23')
+})
+
+test('Digitação com movimento reduzido e interrupção pelo aceno', async (t) => {
+  const p = await visit(t, {
+    reducedMotion: 'reduce',
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+  })
+  await p.tap('#work')
+  assert.equal(await p.getAttribute('#larissa', 'data-pose'), 'type')
+  assert.ok(await p.isVisible('.desk'))
+  assert.equal(await p.evaluate(() => document.getAnimations().length), 0)
+  await p.tap('#larissa')
+  assert.equal(await p.getAttribute('#larissa', 'data-pose'), 'play')
+  assert.equal(await p.isVisible('.desk'), false)
+  assert.equal(await p.isVisible('.behind-chair'), false)
+})
+test('Sair volta ao perfil e preserva o afeto na próxima visita', async (t) => {
+  const p = await visit(t)
+  const profile = 'https://github.com/laribdlp'
+  await p.route(profile, (route) => route.fulfill({ contentType: 'text/html', body: 'Perfil' }))
+  await p.click('[data-action=Carinho]')
+  const hearts = await p.locator('#Kenai .full').count()
+  await p.getByRole('link', { name: /Sair do quarto/ }).click()
+  await p.waitForURL(profile)
+  await p.goBack()
+  assert.equal(await p.locator('#Kenai .full').count(), hearts)
+})
+
+test('A cadeira antiga fica coberta e as tatuagens ficam fixas durante as tecladas', async (t) => {
+  const p = await visit(t)
+  const { covered, ink, fingers } = await p.evaluate(async () => {
+    const pixels = async (src, x, y, width, height) => {
+      const img = new Image()
+      img.src = src
+      await img.decode()
+      const ctx = document.createElement('canvas').getContext('2d')
+      ctx.drawImage(img, -x, -y)
+      return Array.from(ctx.getImageData(0, 0, width, height).data)
+    }
+    const covered = await Promise.all(
+      [...document.querySelectorAll('.behind-chair')].map(
+        async (img) => (await pixels(img.src, 130, 80, 1, 1))[3] === 255,
+      ),
+    )
+    const frames = ['type', 'key', 'tap'].map((pose) => 'assets/sprites/larissa-' + pose + '.webp')
+    const ink = await Promise.all(frames.map((src) => pixels(src, 430, 309, 128, 39)))
+    const fingers = await Promise.all(frames.map((src) => pixels(src, 540, 260, 92, 38)))
+    return { covered, ink, fingers }
+  })
+  assert.deepEqual(covered, [true, true])
+  assert.deepEqual(ink[0], ink[1])
+  assert.deepEqual(ink[0], ink[2])
+  assert.notDeepEqual(fingers[0], fingers[1])
+  assert.notDeepEqual(fingers[0], fingers[2])
 })

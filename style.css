@@ -231,22 +231,30 @@ canvas,
 .actor:focus-visible {
   filter: drop-shadow(0 0 0.45em #ffe495);
 }
+#exit {
+  display: flex;
+  align-items: center;
+  color: #ffcae7;
+  border-radius: 0.32em;
+  text-decoration: none;
+  background: #75487970;
+}
 #nav {
   left: 0.85%;
-  top: 20%;
+  top: 16%;
   width: 15.55%;
-  height: 32%;
+  height: 36%;
   font-size: 1.77cqw;
   display: grid;
   padding: 0.5em 0.38em;
 }
-#nav button {
+#nav :is(button, a) {
   justify-content: start;
   padding: 0 0.45em;
   gap: 0.58em;
 }
-#nav button:hover,
-#nav button[aria-expanded='true'],
+#nav :is(button, a):hover,
+#nav :is(button, a)[aria-expanded='true'],
 .options button:hover {
   background: #a1494740;
 }
@@ -518,12 +526,15 @@ li {
     font-size: 3.15cqw;
     padding: 0.7em 0.45em;
   }
-  #nav button {
+  #nav :is(button, a) {
     flex-direction: column;
     padding: 0.1em;
     gap: 0.28em;
     justify-content: center;
     min-height: 46px;
+  }
+  #exit {
+    min-width: 12%;
   }
   #nav svg {
     width: 1.7em;
@@ -577,11 +588,11 @@ li {
 .pets button[aria-pressed='false'] > img {
   filter: grayscale(0.75);
 }
-#nav button:focus-visible,
+#nav :is(button, a):focus-visible,
 .options button:focus-visible {
   outline-color: #621344;
 }
-#nav button:active,
+#nav :is(button, a):active,
 .options button:active {
   background: #ed9b7c;
 }
@@ -646,14 +657,14 @@ header:after {
 .day .clock button {
   background: #524372;
 }
-#nav button:hover,
-#nav button[aria-expanded='true'],
+#nav :is(button, a):hover,
+#nav :is(button, a)[aria-expanded='true'],
 .options button:hover,
 .options button[aria-pressed='true'] {
   background: #684781;
   color: #ffebfc;
 }
-#nav button:focus-visible,
+#nav :is(button, a):focus-visible,
 .options button:focus-visible {
   outline-color: #ffe7ff;
 }
@@ -677,21 +688,43 @@ dialog button {
     0 0 1em #eeadff,
     inset 0 0 1em #eeadff55;
 }
+/* Align each layer to the same 1670 × 942 room, including in portrait mode. */
 #larissa.typing {
-  width: 35.928%;
-  top: 19.108%;
-  clip-path: polygon(
-    0 0,
-    47% 0,
-    49% 34%,
-    100% 36%,
-    100% 49%,
-    61% 51%,
-    92% 100%,
-    42% 100%,
-    35% 72%,
-    0 70%
-  );
+  left: 23.3533%;
+  top: 18.0467%;
+  width: 40.7186%;
+  clip-path: polygon(6% 0, 69% 0, 70% 35%, 94% 38%, 94% 49%, 82% 51%, 96% 100%, 8% 100%);
+}
+#larissa.typing img {
+  transform: none !important;
+}
+.behind-chair {
+  left: 23.3533%;
+  top: 22.7176%;
+  width: 25.3892%;
+  height: 65.8174%;
+  visibility: hidden;
+}
+.desk {
+  position: absolute;
+  left: 53.1138%;
+  top: 46.3907%;
+  width: 11.3772%;
+  height: 4.3524%;
+  visibility: hidden;
+  background: url(assets/backgrounds/mat.webp) center / 100% 100% no-repeat;
+}
+.desk img {
+  position: absolute;
+  width: 90.5263%;
+  left: 4.21%;
+  top: 2.439%;
+  filter: drop-shadow(0 0.12cqw 0.13cqw #321629aa);
+  transform: translate(3%, 11%) rotate(-9deg) scaleY(1.15);
+}
+.scene.at-desk .desk,
+.scene.at-desk .behind-chair {
+  visibility: visible;
 }
 .cat[data-pose^='step'] {
   width: 25%;

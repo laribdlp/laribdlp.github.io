@@ -84,6 +84,7 @@ $('rain').onclick = () => {
 const names = ['Kenai', 'Nali']
 const actors = {}
 const frames = []
+const codingPoses = ['reach', 'turn', 'type', 'key', 'tap']
 function sprite(name, pose = '') {
   return 'assets/sprites/' + name.toLowerCase() + (pose ? '-' + pose : '') + '.webp'
 }
@@ -92,7 +93,7 @@ for (const name of ['Larissa', ...names]) {
   const img = node.querySelector('img')
   const poses =
     name === 'Larissa'
-      ? ['play', 'blink', 'type', 'key']
+      ? ['play', 'blink', ...codingPoses]
       : ['play', 'blink', 'eat', 'sleep', 'tail', 'step0', 'step1', 'step2', 'step3']
   for (const pose of [...poses, 'happy']) {
     const preload = new Image()
@@ -133,7 +134,11 @@ function pose(name, frame) {
   actor.pose = frame
   actor.img.src = sprite(name, frame)
   actor.node.dataset.pose = frame
-  actor.node.classList.toggle('typing', frame === 'type' || frame === 'key')
+  if (name === 'Larissa') {
+    const coding = codingPoses.includes(frame)
+    actor.node.classList.toggle('typing', coding)
+    $('room').classList.toggle('at-desk', coding && frame !== 'reach')
+  }
 }
 function later(name, delay, callback) {
   actors[name].timers.push(setTimeout(callback, delay))
@@ -341,17 +346,26 @@ for (const button of document.querySelectorAll('[data-action]')) {
   button.onclick = () => interact(pet, button.dataset.action)
 }
 
-// Alternate between the original lounging pose and two keyboard frames.
+// Chair, keyboard and hands share one timeline so a greeting can interrupt them together.
 function typeCode() {
+  if (actors.Larissa.node.classList.contains('typing')) return
   reset('Larissa')
-  pose('Larissa', 'type')
-  if (!reduced.matches) {
-    for (const beat of [180, 520, 810, 1450, 1770, 2110, 2530, 3200, 3510]) {
-      later('Larissa', beat, () => pose('Larissa', 'key'))
-      later('Larissa', beat + 145, () => pose('Larissa', 'type'))
-    }
+  const show = (delay, frame) => later('Larissa', delay, () => pose('Larissa', frame))
+  if (reduced.matches) {
+    pose('Larissa', 'type')
+  } else {
+    pose('Larissa', 'reach')
+    show(180, 'turn')
+    show(360, 'type')
+    const beats = [540, 740, 920, 1100, 1530, 1720, 1980, 2200, 2370, 2840, 3060, 3270, 3450, 3660]
+    beats.forEach((beat, i) => {
+      show(beat, i % 2 ? 'tap' : 'key')
+      show(beat + 105, 'type')
+    })
+    show(3840, 'turn')
+    show(4020, 'reach')
   }
-  later('Larissa', 4200, () => pose('Larissa', ''))
+  show(4200, '')
 }
 $('work').onclick = () => {
   typeCode()

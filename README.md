@@ -6,7 +6,8 @@ Portfólio interativo em pixel art, desenvolvido com HTML, CSS, JavaScript, Canv
 
 ## Explorando o quarto
 
-- Toque na Larissa para receber um aceno ou no monitor central para vê-la digitar.
+- Toque na Larissa para receber um aceno ou no monitor central para vê-la virar a cadeira em direção aos monitores e digitar.
+- Use **Sair** para voltar ao meu perfil no GitHub.
 - Kenai e Nali passeiam pelo quarto e param ao receber atenção. Selecione Kenai ou Nali no tapete ou nos medidores de afeto. Escolha entre carinho, comida, brincadeira e sono. Use **Acordar** para encerrar a soneca. Outra interação também acorda o gato.
 - Cada meio coração vale um ponto. O navegador guarda até dez pontos para cada gato, a escolha do ciclo e a chuva. Sem armazenamento local, os controles continuam funcionando durante a visita.
 - Toque no sol ou na lua para alternar a iluminação. **Ciclo automático** acompanha o horário de Recife, com dia das 6h às 18h e noite no restante do tempo.
